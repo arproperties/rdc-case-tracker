@@ -1,0 +1,44 @@
+{
+  "no": "03/90042/2025",
+  "type": "Appeal",
+  "cat": "Commercial",
+  "status": "Closed",
+  "party": "Greenleaf Cafe LLC",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, GREENLEAF CAFE LLC",
+  "sub": "2025-11-10",
+  "act": "2025-11-11",
+  "family": "sample-greenleaf",
+  "parent": "02/90041/2025",
+  "related": [
+    "02/90041/2025"
+  ],
+  "unit": "Unit G-02, Sample Plaza",
+  "verdict": "",
+  "flag": "",
+  "notes": "",
+  "saifsys": true,
+  "events": [],
+  "activity": [
+    {
+      "d": "2025-11-11",
+      "t": "Appeal activated"
+    },
+    {
+      "d": "2025-12-18",
+      "t": "Settlement signed before the committee"
+    },
+    {
+      "d": "2025-12-22",
+      "t": "Case closed"
+    }
+  ],
+  "judgment": {
+    "kind": "Settlement agreement",
+    "no": "",
+    "date": "2025-12-18",
+    "result": "Settled",
+    "short": "settled: arrears in 4 instalments, handover by March",
+    "en": "Both sides settled: the tenant pays the arrears in four instalments and hands over the unit by 31 March 2026.",
+    "ar": "تم الصلح بين الطرفين على سداد المبلغ المتفق عليه على أقساط وتسليم العين في الموعد المحدد. (بيانات تجريبية)"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "no": "01/90011/2026",
+  "type": "Conciliation",
+  "cat": "Commercial",
+  "status": "Closed",
+  "party": "Blue Harbour Trading LLC",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, BLUE HARBOUR TRADING LLC",
+  "sub": "2026-01-12",
+  "act": "2026-01-13",
+  "family": "sample-harbour",
+  "parent": "",
+  "related": [
+    "02/90012/2026"
+  ],
+  "unit": "Shop 4, Sample Plaza",
+  "verdict": "",
+  "flag": "",
+  "notes": "",
+  "saifsys": false,
+  "events": [],
+  "activity": [
+    {
+      "d": "2026-01-13",
+      "t": "Case activated"
+    },
+    {
+      "d": "2026-02-02",
+      "t": "Conciliation session held"
+    },
+    {
+      "d": "2026-02-09",
+      "t": "No settlement reached; referred to first instance"
+    }
+  ],
+  "judgment": {
+    "kind": "Conciliation result",
+    "no": "",
+    "date": "2026-02-09",
+    "result": "No settlement",
+    "short": "no settlement: sent to first instance",
+    "en": "The parties did not agree. The file was referred to the first-instance committee.",
+    "ar": ""
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "rdc-case-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RDC case tracker for Ain Al Reem Properties L.L.C.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node scripts/init-db.js",
+    "seed": "node scripts/import.js --dir=db/seed",
+    "import": "node scripts/import.js",
+    "user": "node scripts/create-user.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

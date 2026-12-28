@@ -1,0 +1,44 @@
+{
+  "no": "02/90041/2025",
+  "type": "First Instance",
+  "cat": "Commercial",
+  "status": "Closed",
+  "party": "Greenleaf Cafe LLC",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, GREENLEAF CAFE LLC",
+  "sub": "2025-09-02",
+  "act": "2025-09-03",
+  "family": "sample-greenleaf",
+  "parent": "",
+  "related": [
+    "03/90042/2025"
+  ],
+  "unit": "Unit G-02, Sample Plaza",
+  "verdict": "930000412025",
+  "flag": "",
+  "notes": "",
+  "saifsys": true,
+  "events": [],
+  "activity": [
+    {
+      "d": "2025-09-03",
+      "t": "Case activated"
+    },
+    {
+      "d": "2025-10-20",
+      "t": "Final verdict issued"
+    },
+    {
+      "d": "2025-10-30",
+      "t": "Case closed"
+    }
+  ],
+  "judgment": {
+    "kind": "Final verdict",
+    "no": "930000412025",
+    "date": "2025-10-20",
+    "result": "Lost",
+    "short": "lost: claim rejected, notice not served properly",
+    "en": "The claim was rejected because the eviction notice was not served through the notary. Ain Al Reem pays the fees.",
+    "ar": "حكمت اللجنة برفض الدعوى وإلزام المدعية بالرسوم والمصاريف. (بيانات تجريبية)"
+  }
+}

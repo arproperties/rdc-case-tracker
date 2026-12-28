@@ -1,0 +1,25 @@
+{
+  "no": "09/90031/2026",
+  "type": "Offer And Deposit",
+  "cat": "Residential",
+  "status": "Active",
+  "party": "Maria Santos",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, MARIA SANTOS",
+  "sub": "2026-02-20",
+  "act": "2026-02-21",
+  "family": "sample-santos",
+  "parent": "",
+  "related": [],
+  "unit": "Apt 504, Sample Residence",
+  "verdict": "",
+  "flag": "",
+  "notes": "Tenant deposited the old rent after we sent a renewal offer. Check the rent-index result before replying.",
+  "saifsys": false,
+  "events": [],
+  "activity": [
+    {
+      "d": "2026-02-21",
+      "t": "Offer and deposit approved"
+    }
+  ]
+}

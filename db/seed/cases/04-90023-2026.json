@@ -1,0 +1,31 @@
+{
+  "no": "04/90023/2026",
+  "type": "Enforcement",
+  "cat": "Residential",
+  "status": "Active",
+  "party": "Jordan Fields",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, JORDAN FIELDS",
+  "sub": "2026-05-20",
+  "act": "2026-05-21",
+  "family": "sample-fields",
+  "parent": "02/90022/2026",
+  "related": [
+    "02/90022/2026"
+  ],
+  "unit": "Apt 1203, Sample Tower",
+  "verdict": "",
+  "flag": "Tenant asked for 2 more months to vacate. Legal to confirm before we answer.",
+  "notes": "",
+  "saifsys": false,
+  "events": [],
+  "activity": [
+    {
+      "d": "2026-05-21",
+      "t": "Enforcement file opened"
+    },
+    {
+      "d": "2026-06-15",
+      "t": "Eviction date requested"
+    }
+  ]
+}

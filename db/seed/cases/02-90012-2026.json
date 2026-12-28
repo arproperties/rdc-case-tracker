@@ -1,0 +1,54 @@
+{
+  "no": "02/90012/2026",
+  "type": "First Instance",
+  "cat": "Commercial",
+  "status": "Closed",
+  "party": "Blue Harbour Trading LLC",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, BLUE HARBOUR TRADING LLC",
+  "sub": "2026-02-15",
+  "act": "2026-02-16",
+  "family": "sample-harbour",
+  "parent": "01/90011/2026",
+  "related": [
+    "01/90011/2026",
+    "03/90013/2026",
+    "04/90014/2026"
+  ],
+  "unit": "Shop 4, Sample Plaza",
+  "verdict": "930000112026",
+  "flag": "",
+  "notes": "",
+  "saifsys": true,
+  "events": [],
+  "activity": [
+    {
+      "d": "2026-02-16",
+      "t": "Case activated"
+    },
+    {
+      "d": "2026-03-04",
+      "t": "Hearing held; tenant asked for time to reply"
+    },
+    {
+      "d": "2026-03-25",
+      "t": "Session postponed for verdict"
+    },
+    {
+      "d": "2026-04-08",
+      "t": "Final verdict issued"
+    },
+    {
+      "d": "2026-04-20",
+      "t": "Case closed"
+    }
+  ],
+  "judgment": {
+    "kind": "Final verdict",
+    "no": "930000112026",
+    "date": "2026-04-08",
+    "result": "Won",
+    "short": "won: eviction and AED 96,000 rent arrears",
+    "en": "Ain Al Reem won. The tenant must vacate the shop, pay AED 96,000 unpaid rent and further rent until eviction, and pay the fees.",
+    "ar": "حكمت اللجنة بإلزام المدعى عليه بإخلاء العين المؤجرة وتسليمها خالية من الشواغل، وسداد الإيجار المستحق حتى تاريخ الإخلاء الفعلي، مع الرسوم والمصاريف. (بيانات تجريبية)"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "no": "02/90022/2026",
+  "type": "First Instance",
+  "cat": "Residential",
+  "status": "Closed",
+  "party": "Jordan Fields",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, JORDAN FIELDS",
+  "sub": "2026-03-05",
+  "act": "2026-03-06",
+  "family": "sample-fields",
+  "parent": "",
+  "related": [
+    "04/90023/2026"
+  ],
+  "unit": "Apt 1203, Sample Tower",
+  "verdict": "930000222026",
+  "flag": "",
+  "notes": "",
+  "saifsys": false,
+  "events": [],
+  "activity": [
+    {
+      "d": "2026-03-06",
+      "t": "Case activated"
+    },
+    {
+      "d": "2026-04-14",
+      "t": "Final verdict issued"
+    },
+    {
+      "d": "2026-04-28",
+      "t": "Case closed"
+    }
+  ],
+  "judgment": {
+    "kind": "Final verdict",
+    "no": "930000222026",
+    "date": "2026-04-14",
+    "result": "Won",
+    "short": "won: eviction for non-payment",
+    "en": "Ain Al Reem won. The tenant must vacate within 30 days and pay AED 38,500 unpaid rent.",
+    "ar": "حكمت اللجنة بإلزام المدعى عليه بإخلاء العين المؤجرة وتسليمها خالية من الشواغل، وسداد الإيجار المستحق حتى تاريخ الإخلاء الفعلي، مع الرسوم والمصاريف. (بيانات تجريبية)"
+  }
+}

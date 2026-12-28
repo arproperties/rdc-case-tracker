@@ -1,0 +1,31 @@
+{
+  "no": "04/90014/2026",
+  "type": "Enforcement",
+  "cat": "Commercial",
+  "status": "Active",
+  "party": "Blue Harbour Trading LLC",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, BLUE HARBOUR TRADING LLC",
+  "sub": "2026-05-10",
+  "act": "2026-05-11",
+  "family": "sample-harbour",
+  "parent": "02/90012/2026",
+  "related": [
+    "02/90012/2026"
+  ],
+  "unit": "Shop 4, Sample Plaza",
+  "verdict": "",
+  "flag": "",
+  "notes": "",
+  "saifsys": false,
+  "events": [],
+  "activity": [
+    {
+      "d": "2026-05-11",
+      "t": "Enforcement file opened"
+    },
+    {
+      "d": "2026-06-01",
+      "t": "Notice to pay served on the tenant"
+    }
+  ]
+}

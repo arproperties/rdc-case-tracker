@@ -1,0 +1,36 @@
+{
+  "no": "03/90013/2026",
+  "type": "Appeal",
+  "cat": "Commercial",
+  "status": "Active",
+  "party": "Blue Harbour Trading LLC",
+  "parties": "AIN AL REEM PROPERTIES L.L.C, BLUE HARBOUR TRADING LLC",
+  "sub": "2026-05-03",
+  "act": "2026-05-04",
+  "family": "sample-harbour",
+  "parent": "02/90012/2026",
+  "related": [
+    "02/90012/2026"
+  ],
+  "unit": "Shop 4, Sample Plaza",
+  "verdict": "",
+  "flag": "",
+  "notes": "",
+  "saifsys": false,
+  "events": [
+    {
+      "d": "2026-06-12",
+      "t": "Counsel filed our reply memo"
+    }
+  ],
+  "activity": [
+    {
+      "d": "2026-05-04",
+      "t": "Appeal activated"
+    },
+    {
+      "d": "2026-06-10",
+      "t": "First appeal hearing; set for pleadings"
+    }
+  ]
+}

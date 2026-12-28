@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+old-node-version/
+old-php-version/
+.DS_Store
