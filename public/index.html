@@ -5,52 +5,91 @@
 <meta name="robots" content="noindex, nofollow">
 <title>RDC Case Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=10">
-<script>try{var t=localStorage.getItem('rdc.theme');if(t&&t!=='ember')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css?v=29">
+<script>try{var t=localStorage.getItem('rdc.theme');if(t&&/^(lavender|soft|graphite|ocean|espresso)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
 </head><body>
 <div class="grain" aria-hidden="true"></div>
 
-<header class="topbar">
-  <div class="orb" aria-hidden="true"></div>
-  <div class="brand">
-    <h1>RDC <em>Case Tracker</em></h1>
-    <p class="sub" id="sub">Ain Al Reem Properties · loading…</p>
+<aside class="side" id="side" aria-label="Menu">
+  <div class="side-brand">
+    <div class="orb" aria-hidden="true"></div>
+    <div><div class="side-t">RDC Tracker</div><div class="side-s">Ain Al Reem Properties</div></div>
+    <button type="button" class="side-x" id="sideClose" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   </div>
-  <div class="who">
-    <span class="chip" id="whoChip"><i></i><span id="who"></span></span>
-    <button type="button" class="linkbtn themebtn" id="themeBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePop"><i aria-hidden="true"></i>Theme</button>
-    <a href="/users" class="linkbtn" id="staffLink" hidden>Staff</a>
-    <form method="post" action="/logout"><input type="hidden" name="csrf" id="logoutCsrf"><button class="linkbtn">Log out</button></form>
+  <nav class="side-nav">
+    <a href="#" class="nav" data-nav="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></a>
+    <p class="navh admin-only" hidden>Admin</p>
+    <button type="button" class="nav admin-only" id="sideNew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New dispute</span></button>
+    <a href="/users" class="nav admin-only" id="staffLink" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Staff accounts</span></a>
+    <p class="navh">Look</p>
+    <a href="/themes" class="nav themebtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7H16c3.1 0 5.6-2.5 5.6-5.6C22 6 17.5 2 12 2Z"/></svg><span>Theme</span><i aria-hidden="true"></i></a>
+  </nav>
+  <div class="side-foot" id="whoChip">
+    <div class="side-av" id="whoAv">·</div>
+    <div class="side-who"><div id="who">…</div><small id="whoRole"></small></div>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" id="logoutCsrf"><button class="side-out" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></form>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="app">
+<header class="topbar">
+  <button type="button" class="menubtn" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="brand">
+    <h1>Dispute <em>overview</em></h1>
+    <p class="sub" id="sub">Ain Al Reem Properties · loading…</p>
   </div>
 </header>
 
 <div class="wrap">
-  <section class="hero">
-    <div>
-      <div class="label">Rental Disputes Centre · Dubai</div>
-      <h2>Every dispute, <em>one file.</em></h2>
-      <p id="scan"></p>
+  <section class="hero glass panel-line">
+    <div class="hero-grid">
+      <div class="core busy" id="core" aria-hidden="true">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--p1)"/><stop offset=".6" style="stop-color:var(--p2)"/><stop offset="1" style="stop-color:var(--p3)"/></linearGradient>
+            <radialGradient id="cc"><stop offset="0" style="stop-color:var(--p2);stop-opacity:.95"/><stop offset=".55" style="stop-color:var(--p1);stop-opacity:.85"/><stop offset="1" style="stop-color:var(--p1);stop-opacity:0"/></radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="none" stroke="url(#cg)" stroke-opacity=".18"/>
+          <g class="spin-slow"><circle cx="100" cy="100" r="88" fill="none" stroke="url(#cg)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/></g>
+          <g class="spin-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="url(#cg)" stroke-width="3" stroke-dasharray="70 40 18 40" stroke-linecap="round" opacity=".85"/></g>
+          <g class="spin"><circle cx="100" cy="100" r="60" fill="none" stroke="url(#cg)" stroke-dasharray="1 3" opacity=".6"/><circle cx="100" cy="40" r="3" style="fill:var(--p3)"/></g>
+          <circle class="breathe" cx="100" cy="100" r="46" fill="url(#cc)"/>
+          <circle cx="100" cy="100" r="30" fill="url(#cg)" opacity=".95"/>
+          <circle cx="92" cy="90" r="9" fill="#fff" opacity=".28"/>
+        </svg>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+      </div>
+      <div>
+        <p class="label"><span class="live" id="live"></span><span id="clock">Rental Disputes Centre · Dubai</span></p>
+        <h2 id="greet">Loading <em>your disputes…</em></h2>
+        <p class="lead" id="scan"></p>
+      </div>
+      <aside class="queue" aria-label="Needs attention">
+        <div class="qhead"><span class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Priority queue</span><span class="count" id="qcount">·</span></div>
+        <div class="qlist" id="queue"></div>
+      </aside>
     </div>
     <div class="stats" id="stats"></div>
   </section>
 
-  <div class="bar">
-    <label class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="q" placeholder="Search name, case number, unit…" aria-label="Search disputes">
-    </label>
-    <label class="toggle"><input type="checkbox" id="showDel"> Show deleted filings</label>
-    <button class="btn pri" id="newDispute" type="button" hidden>+ New dispute</button>
-  </div>
-
   <main class="main">
-    <div class="list glass" id="list"><p class="empty">Loading…</p></div>
-    <section id="detail" class="detail glass" aria-live="polite"></section>
+    <div class="list glass panel-line" id="list">
+      <div class="listhead"><span class="label" id="listLabel">Disputes</span><span class="lhr"><label class="toggle sm"><input type="checkbox" id="showDel"> Show deleted</label><span class="meta" id="listCount"></span></span></div>
+      <button id="newDispute" type="button" hidden></button>
+      <label class="lsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lq" type="search" placeholder="Search this list" aria-label="Search disputes" autocomplete="off"></label>
+      <div class="items" id="items"><p class="empty">Loading…</p></div>
+      <nav class="lpager" id="lpager" aria-label="Pages"></nav>
+    </div>
+    <section id="detail" class="detail glass panel-line" aria-live="polite"></section>
   </main>
 </div>
 
-<dialog id="dlgCase"><form class="fm" id="fCase" novalidate>
+</div>
+
+<dialog id="dlgCase"><button type="button" class="side-x pane-x" onclick="this.closest('dialog').close()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><form class="fm" id="fCase" novalidate>
   <h3 id="fTitle">Case</h3>
   <label class="w">RDC case number<input id="fNo" placeholder="04/12345/2026" autocomplete="off" required></label>
   <p class="hint">Type and category fill in from the number (01 Conciliation, 02 First Instance, 03 Appeal, 04 Enforcement, 09 Offer And Deposit).</p>
@@ -85,19 +124,19 @@
   </details>
   <label class="w">Needs attention because…<input id="fFlag" autocomplete="off" placeholder="Leave empty if nothing to chase"></label>
   <label class="w">Notes<textarea id="fNotes" rows="3"></textarea></label>
-  <label class="inl w"><input type="checkbox" id="fSys"> Entered in saifsys</label>
   <p class="err" id="fErr"></p>
   <div class="row"><button type="button" class="btn danger" id="fDel">Remove case</button><span class="sp"></span><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn pri" id="fSave">Save</button></div>
 </form></dialog>
 
-<dialog id="dlgUpd"><form class="fm" id="fUpd" novalidate>
+<dialog id="dlgUpd"><button type="button" class="side-x pane-x" onclick="this.closest('dialog').close()" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><form class="fm" id="fUpd" novalidate>
   <h3 id="uTitle">Add update</h3>
   <label>Date<input type="date" id="uDate"></label>
   <label class="w">What happened<textarea id="uText" rows="3" placeholder="e.g. Hearing set for 18 Dec; judgment issued; fees paid"></textarea></label>
   <p class="err" id="uErr"></p>
   <div class="row"><button type="button" class="btn" id="uCancel">Cancel</button><button class="btn pri" id="uSave">Save update</button></div>
 </form></dialog>
-<div class="themepop" id="themePop" role="dialog" aria-label="Choose a theme" hidden></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="/assets/app.js?v=10"></script>
+<script>window.addEventListener('error',function(e){var l=document.getElementById('items');if(l)l.innerHTML='<p class="empty">Page error: '+String(e.message||e.target&&e.target.src||'script failed').replace(/</g,'&lt;')+'</p>'},true);</script>
+<script src="/assets/theme.js?v=29"></script>
+<script src="/assets/app.js?v=29"></script>
 </body></html>

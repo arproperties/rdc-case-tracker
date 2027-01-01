@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Filled in by the first load: the session's CSRF token and the user's role.
-let CSRF = '', IS_ADMIN = false;
+let CSRF = '', IS_ADMIN = false, USER = '', counted = false;
 
 // ---------- Reference lists ----------
 const PRE = { '01': 'Conciliation', '02': 'First Instance', '03': 'Appeal', '04': 'Enforcement', '09': 'Offer And Deposit' };
@@ -34,8 +34,8 @@ function span(a, b) {
 }
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z]+/g, '-');
-// Initials avatar with a steady hue per name, kept in the green–teal–blue–gold band of the theme.
-const HUES = [24, 30, 36, 28, 33, 40, 26, 21];
+// Initials avatar with a steady hue per name, kept in the purple–pink–blue band of the theme.
+const HUES = [265, 285, 310, 330, 200, 222, 245, 190];
 function avatar(name) {
   const w = String(name || '?').replace(/[^\p{L}\s]/gu, '').trim().split(/\s+/).filter(Boolean);
   const ini = ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
@@ -49,21 +49,21 @@ let filter = 'open', sel = null, showDel = false, q = '';
 try { sel = localStorage.getItem('rdc.sel'); filter = localStorage.getItem('rdc.filter') || 'open'; } catch (e) { /* private mode */ }
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); }
-function showMsg(m) { $('#list').innerHTML = `<p class="empty">${esc(m)}</p>`; }
+function showMsg(m) { $('#items').innerHTML = `<p class="empty">${esc(m)}</p>`; }
 
 // ---------- Server ----------
 async function load() {
-  const r = await fetch('/api/load', { credentials: 'same-origin' });
+  const r = await fetch('/api/load', { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000) });
   if (r.status === 401) { location.href = '/login'; return; }
   if (!r.ok) throw new Error('Could not load cases (' + r.status + ').');
   const j = await r.json();
   if (!CSRF) {
-    CSRF = j.csrf; IS_ADMIN = j.user.role === 'admin';
-    $('#who').textContent = j.user.name + ' · ' + (IS_ADMIN ? 'admin' : 'viewer');
-    $('#whoChip').classList.toggle('viewer', !IS_ADMIN);
+    CSRF = j.csrf; IS_ADMIN = j.user.role === 'admin'; USER = String(j.user.name || '').split(' ')[0];
+    $('#who').textContent = j.user.name;
+    $('#whoRole').textContent = IS_ADMIN ? 'Admin · can change cases' : 'Viewer · read only';
+    $('#whoAv').textContent = String(j.user.name || '?').trim().slice(0, 1).toUpperCase();
     $('#logoutCsrf').value = CSRF;
-    $('#staffLink').hidden = !IS_ADMIN;
-    $('#newDispute').hidden = !IS_ADMIN;
+    document.querySelectorAll('.admin-only').forEach(e => { e.hidden = !IS_ADMIN; });
     if (IS_ADMIN) setupAdmin();
   }
   cases = {}; for (const c of j.cases) cases[c.no] = c;
@@ -148,16 +148,52 @@ function fams() {
     if (!hasStart && live.some(c => LATER.includes(c.type))) r.push('No first-instance case in this dispute yet');
     if (hasStart) for (const c of live) if (LATER.includes(c.type) && !c.parent && !c.flag) r.push(c.no + ': which case it follows is not set');
     f.att = r;
-    f.noSys = f.cases.filter(c => !c.saifsys && c.status !== 'Deleted').length;
     return f;
   }).sort((a, b) => (b.open - a.open) || (b.att.length > 0) - (a.att.length > 0) || b.last.localeCompare(a.last));
 }
-const FILTERS = [['open', 'Open disputes', f => f.open], ['att', 'Need attention', f => f.att.length > 0], ['nosys', 'Not in saifsys', f => f.noSys > 0], ['closed', 'Closed', f => !f.open], ['all', 'All', () => true]];
+let keepSys = false; // saifsys flag is no longer shown; keep the stored value on edit
+const FILTERS = [['open', 'Open disputes', f => f.open], ['att', 'Need attention', f => f.att.length > 0], ['closed', 'Closed', f => !f.open], ['all', 'All', () => true]];
 function matches(f) {
   if (!q) return true;
   const hay = [f.party, ...f.cases.flatMap(c => [c.no, c.unit, c.parties, c.party, c.notes, c.verdict])].join(' ').toLowerCase();
   return q.split(/\s+/).every(w => hay.includes(w));
 }
+
+// ---------- Hero: greeting, core, priority queue ----------
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  open: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  att: svg('<path d="m10.3 3.9-8.2 14A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-3.1l-8.2-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>'),
+  closed: svg('<path d="M20 6 9 17l-5-5"/>'),
+  all: svg('<path d="M3 7h18M3 12h18M3 17h18"/>'),
+};
+const TONE = { att: 'att', closed: 'ok' };
+function dubaiNow() {
+  const d = new Date();
+  return { time: d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit' }), hour: +d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', hour12: false }) };
+}
+function renderHero(all, total) {
+  const now = dubaiNow();
+  const greet = now.hour < 12 ? 'Good morning' : now.hour < 17 ? 'Good afternoon' : 'Good evening';
+  const att = all.filter(f => f.att.length), open = all.filter(f => f.open);
+  const line = att.length ? `${plural(att.length, 'dispute')} need${att.length === 1 ? 's' : ''} you.` : open.length ? `${plural(open.length, 'dispute')} still running.` : 'All clear. Nothing open.';
+  $('#greet').innerHTML = `${greet}${USER ? ', ' + esc(USER) : ''}.<br><em>${esc(line)}</em>`;
+  $('#clock').textContent = `RDC Dubai · ${now.time} Dubai`;
+  $('#live').classList.toggle('alert', att.length > 0);
+  const core = $('#core'); core.classList.remove('busy'); core.classList.toggle('alert', att.length > 0);
+  $('#scan').textContent = `${plural(total, 'case number')} in ${plural(all.length, 'dispute')}, ${open.length} open.` + (meta.lastScan ? ` Last portal scan ${fmt(meta.lastScan)}.` : '') + ' Pick one below to read its full story.';
+  $('#qcount').textContent = att.reduce((n, f) => n + f.att.length, 0);
+  $('#queue').innerHTML = att.length ? att.map((f, i) => `<button type="button" class="qitem" data-k="${esc(f.key)}" style="animation-delay:${i * 40}ms"><span class="bar3"></span><span style="min-width:0"><b>${esc(f.party)}</b><span class="t">${esc(f.att[0])}${f.att.length > 1 ? ` · +${f.att.length - 1} more` : ''}</span></span><span class="tag">Check</span></button>`).join('')
+    : `<div class="qclear"><div>${svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>')}Nothing waiting for you. All clear.</div></div>`;
+}
+// Numbers count up once on first load (instant with reduce motion).
+function countUp(root) {
+  const els = [...root.querySelectorAll('[data-n]')];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => { e.textContent = e.dataset.n; }); return; }
+  let t0; const step = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 750), e = 1 - (1 - k) ** 3; els.forEach(el => { el.textContent = Math.round(+el.dataset.n * e); }); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+setInterval(() => { if (loaded) $('#clock').textContent = `RDC Dubai · ${dubaiNow().time} Dubai`; }, 30000);
 
 // ---------- Render ----------
 function render() {
@@ -165,16 +201,33 @@ function render() {
   const all = fams(), total = Object.keys(cases).length;
   if (!FILTERS.some(x => x[0] === filter)) filter = 'open';
   $('#sub').textContent = 'Ain Al Reem Properties L.L.C.';
-  $('#scan').textContent = `${plural(total, 'case number')} in ${plural(all.length, 'dispute')}` + (meta.lastScan ? ` · last portal scan ${fmt(meta.lastScan)}` : '');
-  $('#stats').innerHTML = FILTERS.map(([k, l, fn]) => `<button type="button" class="stat ${k === 'att' ? 'att' : ''} ${filter === k ? 'on' : ''}" data-f="${k}" aria-pressed="${filter === k}"><b>${all.filter(fn).length}</b><span>${l}</span></button>`).join('');
+  renderHero(all, total);
+  $('#stats').innerHTML = FILTERS.map(([k, l, fn]) => `<button type="button" class="stat ${TONE[k] || ''} ${filter === k ? 'on' : ''}" data-f="${k}" aria-pressed="${filter === k}"><span class="ic" aria-hidden="true">${ICON[k]}</span><span><b data-n="${all.filter(fn).length}">${counted ? all.filter(fn).length : 0}</b><span class="l">${l}</span></span></button>`).join('');
+  if (!counted) { counted = true; countUp($('#stats')); }
   const fn = FILTERS.find(x => x[0] === filter)[2];
   const shown = all.filter(f => fn(f) && matches(f));
   const label = FILTERS.find(x => x[0] === filter)[1];
-  $('#list').innerHTML = `<div class="listhead"><span class="label">${esc(label)}</span><span class="meta">${shown.length}</span></div>` + (shown.length ? shown.map(f => {
+  $('#listLabel').textContent = label; $('#listCount').textContent = shown.length;
+  const pages = Math.max(1, Math.ceil(shown.length / PER));
+  if (page > pages) page = pages;
+  const slice = shown.slice((page - 1) * PER, page * PER);
+  $('#items').innerHTML = (slice.length ? slice.map(f => {
     const chain = f.cases.filter(c => showDel || c.status !== 'Deleted').map(c => `<span class="pill ${OPEN.has(c.status) ? 'open' : ''} ${c.status === 'Deleted' ? 'del' : ''}" title="${esc(c.type + ' ' + c.no + ' · ' + c.status)}">${esc(AB[c.type] || c.type)}</span>`).join('');
     return `<button type="button" class="item ${f.key === sel ? 'sel' : ''}" data-k="${esc(f.key)}">${avatar(f.party)}<span class="nm"><span class="t">${esc(f.party)}</span>${f.att.length ? '<span class="dot" title="Needs attention"></span>' : ''}</span><span class="chain">${chain}</span><span class="meta">${esc(f.cur.no)} · ${esc(f.cur.status)} · ${fmt(f.cur.sub)}${f.units.length ? ' · Unit ' + esc(f.units.join(', ')) : ''}</span></button>`;
   }).join('') : `<p class="empty">${total ? 'No disputes match.' : 'No cases yet.' + (IS_ADMIN ? ' Add one with New dispute.' : '')}</p>`);
+  renderPager(shown.length, pages);
   renderDetail(all.find(f => f.key === sel));
+}
+
+function renderPager(n, pages) {
+  const el = $('#lpager');
+  if (pages < 2) { el.innerHTML = ''; return; }
+  const from = (page - 1) * PER + 1, to = Math.min(page * PER, n);
+  const nums = [];
+  for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
+  el.innerHTML = `<span class="pinfo">${from}–${to} of ${n}</span><div class="pbtns"><button type="button" class="pg" data-p="${page - 1}" ${page < 2 ? 'disabled' : ''} aria-label="Previous page">‹</button>`
+    + nums.map(i => i === '…' ? '<span class="pgap">…</span>' : `<button type="button" class="pg ${i === page ? 'on' : ''}" data-p="${i}" ${i === page ? 'aria-current="page"' : ''}>${i}</button>`).join('')
+    + `<button type="button" class="pg" data-p="${page + 1}" ${page >= pages ? 'disabled' : ''} aria-label="Next page">›</button></div>`;
 }
 
 function renderDetail(f) {
@@ -220,24 +273,39 @@ function caseItem(c, f) {
   <div class="cn">${no}<span class="badge ${o ? 'open' : ''} s-${slug(c.status)}">${esc(c.status)}</span></div>
   ${judgBox(c)}
   <p class="sum">${esc(caseSum(c, f))}</p>
-  <dl class="facts"><div><dt>Submitted</dt><dd>${fmt(c.sub)}</dd></div><div><dt>Activated</dt><dd>${fmt(c.act)}</dd></div><div><dt>Follows</dt><dd>${esc(c.parent || '—')}</dd></div><div><dt>Verdict</dt><dd>${esc(c.verdict || '—')}</dd></div><div><dt>Unit</dt><dd>${esc(c.unit || '—')}</dd></div><div><dt>In saifsys</dt><dd>${c.saifsys ? 'Yes' : 'Not yet'}</dd></div>${(c.related || []).length ? `<div><dt>Related on portal</dt><dd>${esc(c.related.join(', '))}</dd></div>` : ''}${c.parties ? `<div style="grid-column:1/-1"><dt>Parties on portal</dt><dd>${esc(c.parties)}</dd></div>` : ''}</dl>
+  <dl class="facts"><div><dt>Submitted</dt><dd>${fmt(c.sub)}</dd></div><div><dt>Activated</dt><dd>${fmt(c.act)}</dd></div><div><dt>Follows</dt><dd>${esc(c.parent || '—')}</dd></div><div><dt>Verdict</dt><dd>${esc(c.verdict || '—')}</dd></div><div><dt>Unit</dt><dd>${esc(c.unit || '—')}</dd></div>${(c.related || []).length ? `<div><dt>Related on portal</dt><dd>${esc(c.related.join(', '))}</dd></div>` : ''}${c.parties ? `<div style="grid-column:1/-1"><dt>Parties on portal</dt><dd>${esc(c.parties)}</dd></div>` : ''}</dl>
   ${c.flag ? `<p class="warn">${esc(c.flag)}</p>` : ''}${c.notes ? `<p class="note">${esc(c.notes)}</p>` : ''}
   ${ev.length ? `<ul class="ev">${ev.map(e => `<li><time>${fmt(e.d)}</time>${esc(e.t)}${e.u ? `<span class="by">· ${esc(e.u)}</span>` : ''}</li>`).join('')}</ul>` : ''}
   ${(c.activity || []).length ? `<details class="actv"><summary>Court activity on the portal (${c.activity.length})</summary><ul class="ev">${c.activity.map(e => `<li><time>${fmt(e.d)}</time>${esc(e.t)}</li>`).join('')}</ul></details>` : ''}
-  ${IS_ADMIN ? `<div class="acts"><button type="button" class="btn sm" data-upd="${no}">Add update</button><button type="button" class="btn sm" data-edit="${no}">Edit</button><button type="button" class="btn sm" data-sys="${no}">${c.saifsys ? 'Unmark saifsys' : 'Mark in saifsys'}</button></div>` : ''}</div></li>`;
+  ${IS_ADMIN ? `<div class="acts"><button type="button" class="btn sm" data-upd="${no}">Add update</button><button type="button" class="btn sm" data-edit="${no}">Edit</button></div>` : ''}</div></li>`;
 }
 
 // ---------- Events (everyone) ----------
-$('#stats').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; try { localStorage.setItem('rdc.filter', filter); } catch (x) { } render(); });
-$('#list').addEventListener('click', e => {
+function setFilter(e) { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; page = 1; try { localStorage.setItem('rdc.filter', filter); } catch (x) { } render(); }
+$('#stats').addEventListener('click', setFilter);
+// Left menu: always shown on wide screens, slides in on phones and tablets.
+function menu(open) { $('#side').classList.toggle('open', open); $('#scrim').hidden = !open; $('#menuBtn').setAttribute('aria-expanded', String(open)); }
+$('#menuBtn').addEventListener('click', () => menu(true));
+$('#sideClose').addEventListener('click', () => menu(false));
+$('#scrim').addEventListener('click', () => menu(false));
+document.querySelector('[data-nav="top"]').addEventListener('click', e => { e.preventDefault(); menu(false); scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#sideNew').addEventListener('click', () => { menu(false); $('#newDispute').click(); });
+let openNew = false, page = 1;
+const PER = 10;
+try { const q = new URLSearchParams(location.search); const f = q.get('f'); openNew = q.has('new'); if (f) filter = f; if (f || openNew) history.replaceState(null, '', '/'); } catch (x) { }
+function pick(e) {
   const b = e.target.closest('[data-k]'); if (!b) return;
   const changed = sel !== b.dataset.k;
   sel = b.dataset.k; try { localStorage.setItem('rdc.sel', sel); } catch (x) { }
   render();
   if (changed) { const d = $('#detail'); d.classList.remove('enter'); void d.offsetWidth; d.classList.add('enter'); }
-  if (innerWidth <= 900) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); render(); });
+  if (innerWidth <= 900 || e.currentTarget.id === 'queue') $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#list').addEventListener('click', pick);
+$('#queue').addEventListener('click', pick);
+function setQ(e) { const v = e.target.value; q = v.trim().toLowerCase(); page = 1; render(); }
+$('#lq').addEventListener('input', setQ);
+$('#lpager').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; page = +b.dataset.p; render(); $('#items').scrollTop = 0; $('#list').scrollTop = 0; });
 $('#showDel').addEventListener('change', e => { showDel = e.target.checked; render(); });
 
 // ---------- Admin: case form (wired up after the first load confirms the role) ----------
@@ -257,7 +325,7 @@ function setupAdmin() {
     const v = c || { type: kind === 'next' ? 'Enforcement' : 'First Instance', cat: last ? last.cat : 'Residential', status: 'Active', party: last ? last.party : '', unit: last ? last.unit : '', parent: '', sub: today() };
     $('#fNo').value = c ? c.no : ''; $('#fType').value = v.type; $('#fCat').value = v.cat || 'Residential'; $('#fStatus').value = v.status || 'Active';
     $('#fParent').value = v.parent || ''; $('#fParty').value = v.party || ''; $('#fUnit').value = v.unit || ''; $('#fVerdict').value = v.verdict || '';
-    $('#fSub').value = v.sub || ''; $('#fAct').value = v.act || ''; $('#fFlag').value = v.flag || ''; $('#fNotes').value = v.notes || ''; $('#fSys').checked = !!v.saifsys;
+    $('#fSub').value = v.sub || ''; $('#fAct').value = v.act || ''; $('#fFlag').value = v.flag || ''; $('#fNotes').value = v.notes || ''; keepSys = !!v.saifsys;
     const j = v.judgment || {};
     $('#jKind').value = j.kind || ''; $('#jResult').value = j.result || ''; $('#jDate').value = j.date || ''; $('#jNo').value = j.no || '';
     $('#jShort').value = j.short || ''; $('#jEn').value = j.en || ''; $('#jAr').value = j.ar || '';
@@ -286,7 +354,7 @@ function setupAdmin() {
     const body = {
       orig_no: editNo || '', no, family: famKey, type: $('#fType').value, cat: $('#fCat').value, status: $('#fStatus').value,
       parent: $('#fParent').value, party, unit: $('#fUnit').value.trim(), verdict: $('#fVerdict').value.trim(),
-      sub: $('#fSub').value, act: $('#fAct').value, flag: $('#fFlag').value.trim(), notes: $('#fNotes').value.trim(), saifsys: $('#fSys').checked,
+      sub: $('#fSub').value, act: $('#fAct').value, flag: $('#fFlag').value.trim(), notes: $('#fNotes').value.trim(), saifsys: keepSys,
       judgment: { kind: $('#jKind').value.trim(), result: $('#jResult').value, date: $('#jDate').value, no: $('#jNo').value.trim(), short: $('#jShort').value.trim(), en: $('#jEn').value.trim(), ar: $('#jAr').value.trim() }
     };
     $('#fSave').disabled = true;
@@ -314,62 +382,10 @@ function setupAdmin() {
     if (b.dataset.next) openCase('next', null, b.dataset.next);
     else if (b.dataset.edit) { const c = cases[b.dataset.edit]; openCase('edit', c, c.family); }
     else if (b.dataset.upd) openUpd(b.dataset.upd);
-    else if (b.dataset.sys) {
-      const c = cases[b.dataset.sys]; b.disabled = true;
-      const r = await api('toggle_saifsys', { no: c.no, value: !c.saifsys });
-      if (!r.ok) { b.disabled = false; toast(r.error); }
-    }
   });
   $('#newDispute').onclick = () => openCase('new', null, 'f-' + Date.now().toString(36));
 }
 
-// ---------- Themes ----------
-// [id, name, page, panel, accent, second accent]. Colours here only draw the little previews; the real ones are in app.css.
-const THEMES = [
-  ['ember', 'Ember', '#0f0f0e', '#1e1d1a', '#e39a45', '#f4d9a0'],
-  ['midnight', 'Midnight', '#0b1020', '#18223a', '#60a5fa', '#c4b5fd'],
-  ['emerald', 'Emerald', '#08110e', '#15231e', '#34d399', '#e9c46a'],
-  ['graphite', 'Graphite', '#111113', '#1f1f23', '#a78bfa', '#f0abfc'],
-  ['aubergine', 'Aubergine', '#140b12', '#251622', '#f472b6', '#fcd5a5'],
-  ['ocean', 'Ocean', '#071216', '#12242b', '#22d3ee', '#f5c99b'],
-  ['contrast', 'High contrast', '#000000', '#121212', '#4cc9f0', '#ffffff'],
-  ['paper', 'Paper', '#f6f3ee', '#ffffff', '#b8651b', '#8a6a2f'],
-  ['snow', 'Snow', '#f4f6fa', '#ffffff', '#2563eb', '#6d28d9'],
-  ['sage', 'Sage', '#f2f5ef', '#ffffff', '#3f7d4e', '#8a6a2f'],
-  ['blush', 'Blush', '#fbf5f6', '#ffffff', '#be185d', '#8a5a2f'],
-  ['slate', 'Slate', '#eef0f3', '#ffffff', '#4f46e5', '#0f766e'],
-  ['legal', 'saifsys Legal', '#f4f6f9', '#1a2332', '#c9a227', '#16a34a'],
-];
-const DARK = new Set(['ember', 'midnight', 'emerald', 'graphite', 'aubergine', 'ocean', 'contrast']);
-const curTheme = () => document.documentElement.dataset.theme || 'ember';
-function setTheme(id) {
-  if (id === 'ember') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = id;
-  try { localStorage.setItem('rdc.theme', id); } catch (e) { /* private mode */ }
-  renderThemes();
-}
-function themeCard([id, name, bg, panel, acc, acc2]) {
-  const line = DARK.has(id) ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)';
-  return `<button type="button" class="themecard" data-theme-id="${id}" aria-pressed="${curTheme() === id}">
-    <span class="mini" style="background:${bg}" aria-hidden="true"><span class="side" style="background:${panel};box-shadow:inset 0 0 0 1px ${line}"></span><span class="bar" style="background:${acc}"></span><span style="background:${panel};box-shadow:inset 0 0 0 1px ${line};position:relative"><span style="position:absolute;left:4px;top:4px;width:40%;height:4px;border-radius:2px;background:${acc2}"></span></span></span>
-    ${esc(name)}</button>`;
-}
-function renderThemes() {
-  $('#themePop').innerHTML = `<h4>From saifsys</h4><div class="themegrid">${THEMES.filter(t => t[0] === 'legal').map(themeCard).join('')}</div>
-    <h4>Dark</h4><div class="themegrid">${THEMES.filter(t => DARK.has(t[0])).map(themeCard).join('')}</div>
-    <h4>Light</h4><div class="themegrid">${THEMES.filter(t => !DARK.has(t[0]) && t[0] !== 'legal').map(themeCard).join('')}</div>`;
-}
-function toggleThemes(open) {
-  const pop = $('#themePop'), btn = $('#themeBtn');
-  open = open ?? pop.hidden;
-  if (open) renderThemes();
-  pop.hidden = !open; btn.setAttribute('aria-expanded', String(open));
-  if (open) pop.querySelector('[aria-pressed="true"]')?.focus();
-}
-$('#themeBtn').addEventListener('click', e => { e.stopPropagation(); toggleThemes(); });
-$('#themePop').addEventListener('click', e => { const b = e.target.closest('[data-theme-id]'); if (b) setTheme(b.dataset.themeId); });
-document.addEventListener('click', e => { if (!$('#themePop').hidden && !e.target.closest('#themePop')) toggleThemes(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#themePop').hidden) { toggleThemes(false); $('#themeBtn').focus(); } });
-
 // ---------- Start ----------
-load().catch(e => showMsg(e.message || 'Could not load cases.'));
+load().then(() => { if (openNew && IS_ADMIN) $('#newDispute').click(); }).catch(e => showMsg((e.name === 'TimeoutError' ? 'The server took too long to answer.' : e.message || 'Could not load cases.') + ' Press Ctrl+F5 to try again.'));
 })();

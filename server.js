@@ -8,7 +8,7 @@ import { pool, UserError } from './lib/db.js';
 import { hashPassword, verifyPassword, startSession, endSession, loadSession, requireLogin, requireAdmin, checkCsrf,
   tooManyFails, noteFail, clearFails } from './lib/auth.js';
 import { loadAll, saveCase, deleteCase, addUpdate, toggleSaifsys } from './lib/cases.js';
-import { loginPage, setupPage, usersPage } from './lib/pages.js';
+import { loginPage, setupPage, usersPage, themesPage } from './lib/pages.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -111,6 +111,7 @@ async function renderUsers(req, res, extra = {}) {
   const { rows } = await pool.query('SELECT id, username, name, role, last_login FROM users ORDER BY name');
   res.status(extra.error ? 400 : 200).send(usersPage({ csrf: req.csrf, me: req.user, users: rows, ...extra }));
 }
+app.get('/themes', requireLogin(false), (req, res) => res.set('Cache-Control', 'no-store').send(themesPage({ csrf: req.csrf, me: req.user })));
 app.get('/users', requireAdmin(false), wrap(renderUsers));
 app.post('/users', requireAdmin(false), wrap(async (req, res) => {
   if (!checkCsrf(req)) return renderUsers(req, res, { error: 'The form expired. Please try again.' });
