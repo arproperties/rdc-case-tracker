@@ -100,3 +100,22 @@ CREATE TABLE IF NOT EXISTS settings (
   k TEXT PRIMARY KEY,
   v TEXT
 );
+
+-- Each person's own mailbox, for the AI chat. Read-only: the app never sends, moves or deletes mail.
+-- The password is encrypted with EMAIL_KEY (AES-256-GCM), never stored in plain text.
+CREATE TABLE IF NOT EXISTS mail_accounts (
+  user_id      INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  email        TEXT NOT NULL,
+  host         TEXT NOT NULL,
+  port         INT NOT NULL DEFAULT 993,
+  username     TEXT NOT NULL,
+  password_enc TEXT NOT NULL,
+  connected_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- How each person wants the AI chat to answer (their own words, added to every chat).
+CREATE TABLE IF NOT EXISTS chat_prefs (
+  user_id      INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  instructions TEXT NOT NULL DEFAULT '',
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);

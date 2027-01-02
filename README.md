@@ -3,7 +3,7 @@
 Tracks Ain Al Reem Properties L.L.C.'s Rental Disputes Centre (RDC) cases.
 Each dispute is one file showing every case number in it, the judgments, court activity and our own updates.
 
-The app is Node.js (20.12 or later) with PostgreSQL (14 or later). It has two dependencies, `express` and `pg`, and no build step.
+The app is Node.js (20.12 or later) with PostgreSQL (14 or later). Its dependencies are `express`, `pg`, `imapflow` and `mailparser` (email), and `@anthropic-ai/sdk` (AI chat). There is no build step.
 
 ## What's where
 
@@ -92,6 +92,26 @@ Click **Theme** in the top bar. There are 13 themes:
 - **Light:** Paper, Snow, Sage, Blush and Slate.
 
 Each computer remembers its own choice. The themes are defined in `public/assets/app.css`, and the picker list is in `public/assets/app.js`.
+
+## AI chat and email
+
+Menu → **AI chat**. Ask about your disputes in plain words, e.g. *"which open cases need attention?"* or *"what did RDC email about 02/12345/2026?"*. Claude looks things up in the tracker, and in your mailbox if you connected one, and says where each fact came from. Under each answer, **lookups** lists what it checked.
+
+- **Lex, the legal buddy:** the round button at the bottom right of every page opens the same chat in a small window, so you can ask without leaving what you're doing. It knows which dispute you have open ("sum up this dispute"), knows how the app works ("how do I add a case?"), and can explain general Dubai rental law (marked as general guidance). The conversation is shared with the AI chat page and carries on as you move between pages; the ⤢ button opens it full screen.
+- **How I want answers** (button on the chat page): write how you want replies, e.g. "a table with case number, status, next step; overdue first; under 10 lines". It is saved for your login and used in every chat.
+- **Email** (menu → Email): connect your own mailbox with its address and password. Any IMAP mailbox works (Titan, Zoho, cPanel hosting, Gmail with an app password, Yahoo); the server is found from the address, or set it under **Advanced**. The login is tested before anything is saved. Each person's mailbox is used only in their own chats.
+- **Read-only, always.** The chat cannot change a case, and it cannot send, move or delete email or mark it as read. Mail is fetched when asked for and never copied into the database. It can open PDFs (RDC notices and judgments, even scanned), images and text attachments.
+- The conversation stays in that browser tab; the server keeps no chat log. Mailbox passwords are stored encrypted with `EMAIL_KEY`.
+
+Set these on the server (see `.env.example`), then run `npm run db:init` once to add the two new tables:
+
+| Variable | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | Your Claude API key. Every question is billed to it. |
+| `EMAIL_KEY` | 32 random bytes, base64: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Changing it means everyone reconnects their email. |
+| `CHAT_MODEL` | Optional. Default `claude-opus-5-5`. |
+
+The mailbox code is ported from the Reem app's email connector (`~/Sites/jarvis/server/imap.js`), keeping only the reading part.
 
 ## Rules built into the app
 

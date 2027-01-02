@@ -16,7 +16,10 @@
     "user": "node scripts/create-user.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "express": "^4.21.2",
+    "imapflow": "^2.16.0",
+    "mailparser": "^3.15.17",
     "pg": "^8.13.1"
   }
 }

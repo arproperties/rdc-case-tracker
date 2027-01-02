@@ -8,7 +8,9 @@ import { pool, UserError } from './lib/db.js';
 import { hashPassword, verifyPassword, startSession, endSession, loadSession, requireLogin, requireAdmin, checkCsrf,
   tooManyFails, noteFail, clearFails } from './lib/auth.js';
 import { loadAll, saveCase, deleteCase, addUpdate, toggleSaifsys } from './lib/cases.js';
-import { loginPage, setupPage, usersPage, themesPage } from './lib/pages.js';
+import { loginPage, setupPage, usersPage, themesPage, emailPage, chatPage } from './lib/pages.js';
+import { mailAccount, connectMailbox, disconnectMailbox } from './lib/mail.js';
+import { ask, getPrefs, savePrefs } from './lib/chat.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -95,6 +97,42 @@ app.get('/', requireLogin(false), (req, res) => {
 // ---------- API ----------
 app.get('/api/load', requireLogin(true), wrap(async (req, res) => {
   res.set('Cache-Control', 'no-store').json({ ...(await loadAll()), user: req.user, csrf: req.csrf });
+}));
+
+// ---------- AI chat and email (every logged-in person; read-only for cases and mail) ----------
+app.get('/chat', requireLogin(false), wrap(async (req, res) => {
+  const [account, prefs] = await Promise.all([mailAccount(req.user.id), getPrefs(req.user.id)]);
+  res.set('Cache-Control', 'no-store').send(chatPage({ csrf: req.csrf, me: req.user, account, prefs }));
+}));
+// One question at a time per person: each one can run many lookups and costs API credit.
+const asking = new Set();
+app.post('/api/chat', requireLogin(true), wrap(async (req, res) => {
+  if (!checkCsrf(req)) return res.status(419).json({ error: 'Your session expired. Reload the page.' });
+  if (asking.has(req.user.id)) return res.status(429).json({ error: 'Still answering your last question.' });
+  asking.add(req.user.id);
+  try { res.json(await ask(req.user, req.body?.history, req.body?.context)); } finally { asking.delete(req.user.id); }
+}));
+app.post('/api/chat-prefs', requireLogin(true), wrap(async (req, res) => {
+  if (!checkCsrf(req)) return res.status(419).json({ error: 'Your session expired. Reload the page.' });
+  await savePrefs(req.user.id, req.body?.instructions);
+  res.json({ ok: true });
+}));
+
+app.get('/email', requireLogin(false), wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store').send(emailPage({ csrf: req.csrf, me: req.user, account: await mailAccount(req.user.id) }));
+}));
+app.post('/email', requireLogin(false), wrap(async (req, res) => {
+  const b = req.body || {};
+  const again = async extra => res.status(extra.error ? 400 : 200).send(emailPage({ csrf: req.csrf, me: req.user, account: await mailAccount(req.user.id), ...extra }));
+  if (!checkCsrf(req)) return again({ error: 'The form expired. Please try again.' });
+  if (b.do === 'disconnect') { await disconnectMailbox(req.user.id); return again({ ok: 'Mailbox disconnected. Its password was deleted.' }); }
+  try {
+    await connectMailbox(req.user.id, b);
+    again({ ok: 'Connected. The AI chat can now read this mailbox.' });
+  } catch (e) {
+    if (e instanceof UserError) return again({ error: e.message, v: { email: b.email, host: b.host, port: b.port, username: b.username } });
+    throw e;
+  }
 }));
 
 const ACTIONS = { save_case: saveCase, delete_case: deleteCase, add_update: addUpdate, toggle_saifsys: toggleSaifsys };
